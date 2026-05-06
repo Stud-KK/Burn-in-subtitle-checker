@@ -1,0 +1,6 @@
+openai-whisper
+opencv-python
+pytesseract
+rapidfuzz
+ffmpeg-python
+numpy
