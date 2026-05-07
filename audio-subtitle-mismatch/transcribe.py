@@ -16,7 +16,7 @@ def transcribe_audio(video_path: str, language: str = "hi") -> list[dict]:
     """
     print(f"[INFO] Loading Whisper model...")
     # Using 'medium' for better Indic language accuracy vs 'base'
-    model = whisper.load_model("base")
+    model = whisper.load_model("small")
     
     print(f"[INFO] Transcribing: {video_path}")
     result = model.transcribe(

@@ -9,33 +9,32 @@ os.environ["TESSDATA_PREFIX"] = r"C:\Program Files\Tesseract-OCR\tessdata"
 
 def crop_subtitle_region(frame: np.ndarray) -> np.ndarray:
     """
-    Crop subtitle area only.
-    Avoids bottom copyright/logo region.
+    Crop bottom 20% of frame where burned-in subtitles sit.
+    Based on BookBox AniBook video subtitle placement.
     """
     if frame is None or frame.size == 0:
         raise ValueError("Invalid frame")
 
     h, w = frame.shape[:2]
-
-    # Capture lower-middle subtitle area
-    return frame[int(h * 0.75):int(h * 0.92), 0:w]
-
+    return frame[int(h * 0.80):h, 0:w]  # bottom 20%
 def preprocess_for_ocr(region: np.ndarray) -> np.ndarray:
     """
-    Preprocesses subtitle region to improve OCR accuracy.
-    Grayscale + thresholding helps with low-contrast burned-in text.
+    Better preprocessing for movie subtitles.
+    Keeps subtitle edges cleaner for OCR.
     """
     gray = cv2.cvtColor(region, cv2.COLOR_BGR2GRAY)
-    # Otsu thresholding automatically finds optimal threshold value
-    _, thresh = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    denoised = cv2.fastNlMeansDenoising(thresh, h=10)
-    return denoised
 
+    # Upscale for better OCR readability
+    gray = cv2.resize(gray, None, fx=2, fy=2)
 
+    # Light blur only
+    gray = cv2.GaussianBlur(gray, (3, 3), 0)
+
+    return gray
 def extract_subtitle_at_timestamp(
     video_path: str,
     timestamp_sec: float,
-    language: str = "eng",          # Tesseract language code
+    language: str = "hin",          # Tesseract language code
     crop_ratio: float = 0.15
 ) -> str:
     """
@@ -68,7 +67,7 @@ def extract_subtitle_at_timestamp(
     processed = preprocess_for_ocr(subtitle_region)
     
     # PSM 6 = assume uniform block of text — works well for subtitles
-    config = f"--psm 6 -l {language}"
+    config = f'--oem 3 --psm 7 -l {language}'
     text = pytesseract.image_to_string(processed, config=config)
     
     return text.strip()

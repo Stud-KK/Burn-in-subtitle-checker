@@ -5,7 +5,7 @@ from mismatch_detector import detect_mismatches, generate_html_report
 
 
 def run_pipeline(video_path: str, language_whisper: str = "hi",
-                 language_tesseract: str = "eng", threshold: float = 0.75):
+                 language_tesseract: str = "hin", threshold: float = 0.75):
     
     # Step 1: Transcribe audio
     print("\n=== Step 1: Audio Transcription ===")
@@ -35,4 +35,7 @@ def run_pipeline(video_path: str, language_whisper: str = "hi",
 
 if __name__ == "__main__":
     video = sys.argv[1] if len(sys.argv) > 1 else "test_video.mp4"
-    run_pipeline(video)
+    lang_whisper = sys.argv[2] if len(sys.argv) > 2 else "hi"
+    lang_tesseract = sys.argv[3] if len(sys.argv) > 3 else "hin"
+    threshold = float(sys.argv[4]) if len(sys.argv) > 4 else 0.75
+    run_pipeline(video, lang_whisper, lang_tesseract, threshold)
